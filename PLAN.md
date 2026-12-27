@@ -852,3 +852,55 @@ original-pin Mac Gemma 3 verification remain separate experiments. Existing
 reviewed-phrase semantic restrictions, cooperative cancellation, process-local
 state, bounded observations and unverified isolated-capacity/long-soak/Internet
 deployment limits remain part of the release scope.
+
+## Product polish and release candidate
+
+This bounded usability pass starts from release
+`70281d372721fa032a8cf9f634aab48080df747e` on local branch
+`codex/product-polish-rc`. It adds no architectural milestone. M01–M09 remain
+complete within their existing local-prototype scope.
+
+- README is the concise onboarding entry point, with an accurate request-lifecycle
+  diagram and honest measurement/operating limits. [Usage](docs/usage.md) covers
+  manual mock operation, optional MiniLM prerequisites and pinned Ollama usage.
+  [Technical reference](docs/reference.md) preserves the former README's entire
+  historical body, with relative links adjusted for its location. All **52 local
+  Markdown links** in these three documents resolve, including heading targets.
+- `devtools.demo` runs the existing smoke, exact-cache, traffic and deadline HTTP
+  probes in isolated owned process groups. Reports are checked before displaying
+  successful rows. It generates temporary credentials, never echoes raw child
+  output, and cleans up owned processes on failure, timeout and interruption.
+  Optional `--semantic` reuses the existing real MiniLM probe after explicit local
+  package, pinned-file and evaluation-fingerprint checks; it never downloads assets.
+- Verified the documented core installation with `uv sync --locked`, using
+  repository-local `.cache/uv`. Two consecutive `.venv/bin/python -m devtools.demo`
+  invocations passed without the semantic extra: forwarding **200**, authentication
+  **401**, validation **422**, unknown model **404**, exact-cache **6 successes /
+  3 upstream calls** with **3 HIT /2 MISS /1 BYPASS**, quota **19 HTTP429 /5 calls**,
+  capacity **20 HTTP503 /2 held upstream calls**, recovery **200 /1 new call**, and
+  deadline **504 /1 upstream attempt /zero held permits**. These are actual HTTP
+  checks against simulated LLM inference, not new model or throughput measurements.
+- Restored `uv sync --locked --extra semantic`. Final sequential
+  `.venv/bin/pytest -ra` passed **306 tests in 12.44 s**, zero failures/skips, on
+  native arm64 macOS with Python **3.14.7**. This includes **10 new demo tests**
+  covering failed startup, occupied-port ownership, invalid reports, private-output
+  suppression, timeout/interruption descendant cleanup, missing semantic
+  prerequisites and preservation of probe assertions under an optimized parent.
+  One initial full run had **305 passes /1 failure** in the unchanged 150 ms HTTP
+  timeout-recovery test while a separate smoke check overlapped the run. The cause
+  was not established. That test passed in isolation (**1.75 s**), followed by the
+  clean sequential full-suite result above; no serving code or existing test changed.
+- Ruff lint passed; Ruff formatting reported **51 files already formatted**.
+  The standalone HTTP smoke passed **401/422/404/200/200**. `git diff --check`
+  passed, and independent read-only review found no consequential scope or
+  correctness defect.
+- Optional semantic demonstration was deliberately **unavailable**, not passed:
+  without the extra it exited **1** listing NumPy/ONNX Runtime/Tokenizers; after
+  restoration it exited **1** listing the absent pinned L3 manifest, tokenizer,
+  configuration and quantized ONNX files under `artifacts/embeddings/l3`. Both
+  failures occurred before starting probe services. No model was downloaded or
+  loaded, and no historical real-model experiment or benchmark was rerun.
+- Application source, tracked configuration, dependency lock, model/backend pins,
+  cache policies, original probes, evaluation datasets and benchmark evidence are
+  unchanged. Historical checksum manifests were not regenerated. This candidate
+  is committed locally for review; GitHub publication is a separate task.
